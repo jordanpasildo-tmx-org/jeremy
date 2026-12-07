@@ -1,0 +1,24 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: jeremy-run-
+  labels:
+    app.kubernetes.io/name: jeremy
+    tekton.dev/pipeline: jeremy-pipeline
+spec:
+  pipelineRef:
+    name: jeremy-pipeline
+  params:
+    - name: git-url
+      value: "https://github.com/jordanpasildo-tmx-org/jeremy.git"
+    - name: git-revision
+      value: "main"
+  workspaces:
+    - name: shared-workspace
+      volumeClaimTemplate:
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 2Gi

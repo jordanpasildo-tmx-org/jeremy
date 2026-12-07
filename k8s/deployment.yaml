@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jeremy
+  labels:
+    app.kubernetes.io/name: jeremy
+    app.kubernetes.io/instance: jeremy
+    app.kubernetes.io/part-of: jeremy
+    app.openshift.io/runtime: react
+    backstage.io/kubernetes-id: jeremy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jeremy
+  template:
+    metadata:
+      labels:
+        app: jeremy
+        app.kubernetes.io/name: jeremy
+        app.kubernetes.io/instance: jeremy
+        app.kubernetes.io/part-of: jeremy
+        app.openshift.io/runtime: react
+        backstage.io/kubernetes-id: jeremy
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: jeremy
+          image: image-registry.openshift-image-registry.svc:5000/jpasildo-tmx-2-dev/jeremy:latest
+          imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jeremy
+  labels:
+    app.kubernetes.io/name: jeremy
+    app.kubernetes.io/part-of: jeremy
+    app.openshift.io/runtime: react
+    backstage.io/kubernetes-id: jeremy
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+  selector:
+    app: jeremy
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: jeremy
+  labels:
+    app.kubernetes.io/name: jeremy
+    app.kubernetes.io/part-of: jeremy
+    app.openshift.io/runtime: react
+    backstage.io/kubernetes-id: jeremy
+spec:
+  to:
+    kind: Service
+    name: jeremy
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
